@@ -102,16 +102,15 @@ h1{font:500 clamp(40px,6vw,60px)/1.05 var(--serif);letter-spacing:-.02em;margin:
 .stat b{display:block;font:500 34px/1.1 var(--serif);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .stat span{font-size:14.5px;line-height:1.5;color:var(--muted)}
 
-/* ZKP band: motto + book + interactive demo */
-.zk-band{margin-top:64px;padding:56px 40px 40px;border:1px solid var(--line);border-radius:28px;
-  background:radial-gradient(90% 70% at 50% 0%,var(--accent-soft),transparent 70%),var(--sunk)}
+/* Highlights: book + demo, two equal cards */
 .motto{margin:0 auto;max-width:760px;text-align:center}
 .motto blockquote{margin:0;font:400 clamp(21px,2.6vw,27px)/1.6 var(--serif);color:var(--ink-2);text-wrap:balance}
 .motto blockquote::before{content:"";display:block;width:36px;height:2px;margin:0 auto 24px;background:var(--accent);transition:width 1s .2s cubic-bezier(.2,.7,.2,1)}
 .motto.rv:not(.in) blockquote::before{width:0}
 .motto em{font-style:normal;font-weight:600;color:var(--accent);background:linear-gradient(currentColor,currentColor) 0 100%/100% 1.5px no-repeat;transition:background-size 1.2s .5s cubic-bezier(.2,.7,.2,1)}
 .motto.rv:not(.in) em{background-size:0 1.5px}
-.zk-show{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px}
+.show em{font-style:normal;font-weight:600;color:var(--accent)}
 .show{display:flex;flex-direction:column;gap:8px;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);text-decoration:none}
 .show .vis{display:grid;place-items:center;height:132px;margin-bottom:8px;border-radius:14px;background:linear-gradient(135deg,var(--accent-soft),var(--bg) 75%)}
 .show p{font-size:16px;line-height:1.65;color:var(--ink-2);margin:0}
@@ -119,18 +118,11 @@ h1{font:500 clamp(40px,6vw,60px)/1.05 var(--serif);letter-spacing:-.02em;margin:
 .show .demo-tag{margin-bottom:2px}
 .show .open{margin-top:auto;padding-top:6px;font-size:14px;font-weight:600;color:var(--accent)}
 .show .open i{display:inline-block;font-style:normal;transition:transform .2s}
-.zk-show>.show.rv.in{transition:opacity .6s ease,transform .3s cubic-bezier(.2,.7,.2,1),border-color .2s,box-shadow .2s}
-.zk-show>.show.rv.in:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 18px 36px -24px rgba(40,30,20,.5)}
+.duo>.show.rv.in{transition:opacity .6s ease,transform .3s cubic-bezier(.2,.7,.2,1),border-color .2s,box-shadow .2s}
+.duo>.show.rv.in:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 18px 36px -24px rgba(40,30,20,.5)}
 a.show:hover{color:var(--ink)}
 a.show:hover .open i{transform:translateX(4px)}
 .show .demo-anim{width:250px;max-width:100%;height:auto}
-.zk-show{grid-template-columns:1fr}
-.demo-feature{margin-top:20px}
-.show.feature{display:grid;grid-template-columns:300px minmax(0,1fr);grid-auto-rows:min-content;column-gap:32px;row-gap:8px;padding:24px 26px;border-radius:24px;transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .2s,box-shadow .2s}
-.show.feature .vis{grid-row:1/span 4;height:auto;min-height:170px;margin:0}
-.show.feature:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 18px 36px -24px rgba(40,30,20,.5)}
-@media (max-width:760px){.show.feature{grid-template-columns:1fr;padding:18px}.show.feature .vis{grid-row:auto;min-height:132px}}
-
 .status .live{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--accent);vertical-align:1px;animation:live 2s infinite}
 @keyframes live{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
 /* book visual: open book whose right page runs a commit → challenge → response round */
@@ -272,7 +264,7 @@ footer .invite{max-width:36em;margin:0 0 10px;color:var(--ink-2)}
   .hero,.about,.news{grid-template-columns:1fr;gap:40px}
   .hero{padding-top:44px}
   .photo{max-width:320px;justify-self:start}
-  .values,.zk-show{grid-template-columns:1fr}
+  .values,.duo{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
   .stat:nth-child(3){border-left:0}
   .stat:nth-child(n+3){border-top:1px solid var(--line)}
@@ -293,8 +285,7 @@ footer .invite{max-width:36em;margin:0 0 10px;color:var(--ink-2)}
   .stat{padding:18px 14px}
   .stat b{font-size:30px}
   .values{margin-top:28px}
-  .zk-band{margin-top:44px;padding:36px 16px 16px;border-radius:22px}
-  .zk-show{margin-top:32px}
+  .duo{margin-top:40px}
   .show{padding:18px}
   .news{gap:32px}
   .pub h3{font-size:18.5px}
@@ -377,55 +368,6 @@ footer .invite{max-width:36em;margin:0 0 10px;color:var(--ink-2)}
     <div class="stat"><b>11</b><span class="en">invention patents</span><span class="zh">项发明专利</span></div>
   </div>
 
-  <div class="zk-band">
-    <figure class="motto">
-      <blockquote>
-        <span class="zh">零知识证明让<em>“知者不言”</em>这句老子的哲思成为可构造的协议：不泄露任何秘密，却能令人确信你知道。</span>
-        <span class="en">Zero-knowledge proofs turn Laozi's <em>“those who know do not speak”</em> into a constructible protocol: reveal no secret, yet convince others that you know.</span>
-      </blockquote>
-    </figure>
-
-    <div class="zk-show">
-      <article class="show">
-        <div class="vis">
-          <svg class="bk" viewBox="0 0 220 110" aria-hidden="true">
-            <path class="pg" d="M110 20 Q78 8 18 13 L18 96 Q78 91 110 103 Z"/>
-            <path class="pg" d="M110 20 Q142 8 202 13 L202 96 Q142 91 110 103 Z"/>
-            <path class="ln" d="M32 32 H96 M32 44 H96 M32 56 H90 M32 68 H96 M32 80 H74"/>
-            <text class="who" x="128" y="36">P</text><text class="who" x="186" y="36">V</text>
-            <path class="ar a1" pathLength="1" d="M134 48 H178 M173 44 L178 48 L173 52"/>
-            <path class="ar a2" pathLength="1" d="M178 62 H134 M139 58 L134 62 L139 66"/>
-            <path class="ar a3" pathLength="1" d="M134 76 H178 M173 72 L178 76 L173 80"/>
-            <g class="ok"><circle cx="186" cy="88" r="8"/><path d="M182 88 L185 91 L190 85"/></g>
-          </svg>
-        </div>
-        <div class="status"><span class="live"></span><span class="en">WRITING</span><span class="zh">撰写中</span></div>
-        <h3><span class="en">A book on zero-knowledge proofs</span><span class="zh">零知识证明专著</span></h3>
-        <p><span class="en">A systematic treatment of ZKP — from foundations to constructions and applications. Start with the illustrated primer.</span><span class="zh">系统介绍零知识证明，从基础理论到构造与应用。可以先从图解入门讲义读起。</span></p>
-        <a class="btn primary" href="zkp/"><span class="en">An illustrated ZKP primer →</span><span class="zh">图解零知识证明：入门讲义 →</span></a>
-      </article>
-
-    </div>
-  </div>
-
-  <div class="demo-feature">
-      <a class="show feature" href="cipheraudit/">
-      <div class="vis">
-        <svg class="demo-anim" viewBox="0 0 150 64" aria-hidden="true">
-          <g class="da-tiles"><rect x="4" y="12" width="15" height="18" rx="3"/><rect class="hot" x="22" y="12" width="15" height="18" rx="3"/><rect class="hot" x="40" y="12" width="15" height="18" rx="3"/><rect x="58" y="12" width="15" height="18" rx="3"/></g>
-          <text class="da-cipher" x="4" y="46">9f3a·c1e0·77b2</text>
-          <g class="da-env"><rect x="84" y="14" width="24" height="17" rx="3"/><path d="M84 14 L96 24 L108 14"/></g>
-          <circle class="da-ring" cx="96" cy="22" r="17"/>
-          <g class="da-stamp"><rect x="114" y="12" width="32" height="20" rx="4"/><text x="130" y="23"><tspan class="en">HIT</tspan><tspan class="zh">命中</tspan></text></g>
-        </svg>
-      </div>
-      <div class="status"><span class="live"></span><span class="en">MY ONGOING WORK · INTERACTIVE DEMO</span><span class="zh">在研工作 · 互动演示</span></div>
-      <h3><span class="en">CipherAudit: moderate encrypted content without reading it</span><span class="zh">密文审核：不看内容，也能审核加密消息</span></h3>
-      <p><span class="en">Send an encrypted message or image. The auditor never sees it, yet decides whether it breaks a public rule. Try it live on a real system.</span><span class="zh">发送一条加密消息或一张图片。审核方看不到内容，却能判断它是否违反公开规则。可以在线体验真实系统。</span></p>
-      <span class="open"><span class="en">Try it </span><span class="zh">打开演示 </span><i>→</i></span>
-    </a>
-  </div>
-
   <!-- About -->
   <section id="about">
     <div class="sec-head"><span class="sec-num">01</span><h2><span class="en">About</span><span class="zh">关于我</span></h2></div>
@@ -464,6 +406,44 @@ footer .invite{max-width:36em;margin:0 0 10px;color:var(--ink-2)}
       </div>
     </div>
   </section>
+
+  <!-- Highlights: book + demo -->
+  <div class="duo">
+      <article class="show">
+        <div class="vis">
+          <svg class="bk" viewBox="0 0 220 110" aria-hidden="true">
+            <path class="pg" d="M110 20 Q78 8 18 13 L18 96 Q78 91 110 103 Z"/>
+            <path class="pg" d="M110 20 Q142 8 202 13 L202 96 Q142 91 110 103 Z"/>
+            <path class="ln" d="M32 32 H96 M32 44 H96 M32 56 H90 M32 68 H96 M32 80 H74"/>
+            <text class="who" x="128" y="36">P</text><text class="who" x="186" y="36">V</text>
+            <path class="ar a1" pathLength="1" d="M134 48 H178 M173 44 L178 48 L173 52"/>
+            <path class="ar a2" pathLength="1" d="M178 62 H134 M139 58 L134 62 L139 66"/>
+            <path class="ar a3" pathLength="1" d="M134 76 H178 M173 72 L178 76 L173 80"/>
+            <g class="ok"><circle cx="186" cy="88" r="8"/><path d="M182 88 L185 91 L190 85"/></g>
+          </svg>
+        </div>
+        <div class="status"><span class="live"></span><span class="en">WRITING · TSINGHUA UNIVERSITY PRESS</span><span class="zh">撰写中 · 清华大学出版社</span></div>
+        <h3><span class="en">A book on zero-knowledge proofs</span><span class="zh">零知识证明专著</span></h3>
+        <p><span class="en">Zero-knowledge proofs turn Laozi's <em>“those who know do not speak”</em> into a protocol. A systematic treatment from foundations to constructions and applications, to be published by Tsinghua University Press.</span><span class="zh">零知识证明让<em>“知者不言”</em>成为可构造的协议。本书系统介绍其基础理论、构造与应用，预计由清华大学出版社出版。</span></p>
+        <a class="btn primary" href="zkp/"><span class="en">An illustrated ZKP primer →</span><span class="zh">图解零知识证明：入门讲义 →</span></a>
+      </article>
+
+      <a class="show" href="cipheraudit/">
+        <div class="vis">
+          <svg class="demo-anim" viewBox="0 0 150 64" aria-hidden="true">
+            <g class="da-tiles"><rect x="4" y="12" width="15" height="18" rx="3"/><rect class="hot" x="22" y="12" width="15" height="18" rx="3"/><rect class="hot" x="40" y="12" width="15" height="18" rx="3"/><rect x="58" y="12" width="15" height="18" rx="3"/></g>
+            <text class="da-cipher" x="4" y="46">9f3a·c1e0·77b2</text>
+            <g class="da-env"><rect x="84" y="14" width="24" height="17" rx="3"/><path d="M84 14 L96 24 L108 14"/></g>
+            <circle class="da-ring" cx="96" cy="22" r="17"/>
+            <g class="da-stamp"><rect x="114" y="12" width="32" height="20" rx="4"/><text x="130" y="23"><tspan class="en">HIT</tspan><tspan class="zh">命中</tspan></text></g>
+          </svg>
+        </div>
+        <div class="status"><span class="live"></span><span class="en">MY ONGOING WORK · INTERACTIVE DEMO</span><span class="zh">在研工作 · 互动演示</span></div>
+        <h3><span class="en">CipherAudit: moderate encrypted content without reading it</span><span class="zh">密文审核：不看内容，也能审核加密消息</span></h3>
+        <p><span class="en">Send an encrypted message or image. The auditor never sees it, yet decides whether it breaks a public rule. Try it live on a real system.</span><span class="zh">发送一条加密消息或一张图片。审核方看不到内容，却能判断它是否违反公开规则。可以在线体验真实系统。</span></p>
+        <span class="open"><span class="en">Try it </span><span class="zh">打开演示 </span><i>→</i></span>
+      </a>
+  </div>
 
   <!-- News -->
   <section id="news">
@@ -744,7 +724,7 @@ footer .invite{max-width:36em;margin:0 0 10px;color:var(--ink-2)}
       var t0=null;b.textContent="0";
       function step(t){t0=t0||t;var p=Math.min((t-t0)/1200,1);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)}
       requestAnimationFrame(step);setTimeout(function(){b.textContent=n},1500)})}
-  var pending=[].slice.call(document.querySelectorAll(".stats,.motto,.zk-show>.show,.sec-head,.about>div,.value,.news>div,.pub,.grid>.card,.honor,section>.more"));
+  var pending=[].slice.call(document.querySelectorAll(".stats,.motto,.duo>.show,.sec-head,.about>div,.value,.news>div,.pub,.grid>.card,.honor,section>.more"));
   pending.forEach(function(b){
     var i=[].indexOf.call(b.parentNode.children,b);
     b.style.transitionDelay=Math.min(i,4)*70+"ms";
