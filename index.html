@@ -124,6 +124,13 @@ h1{font:500 clamp(40px,6vw,60px)/1.05 var(--serif);letter-spacing:-.02em;margin:
 a.show:hover{color:var(--ink)}
 a.show:hover .open i{transform:translateX(4px)}
 .show .demo-anim{width:250px;max-width:100%;height:auto}
+.zk-show{grid-template-columns:1fr}
+.demo-feature{margin-top:20px}
+.show.feature{display:grid;grid-template-columns:300px minmax(0,1fr);grid-auto-rows:min-content;column-gap:32px;row-gap:8px;padding:24px 26px;border-radius:24px;transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .2s,box-shadow .2s}
+.show.feature .vis{grid-row:1/span 4;height:auto;min-height:170px;margin:0}
+.show.feature:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 18px 36px -24px rgba(40,30,20,.5)}
+@media (max-width:760px){.show.feature{grid-template-columns:1fr;padding:18px}.show.feature .vis{grid-row:auto;min-height:132px}}
+
 .status .live{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--accent);vertical-align:1px;animation:live 2s infinite}
 @keyframes live{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
 /* book visual: open book whose right page runs a commit → challenge → response round */
@@ -398,23 +405,25 @@ footer .invite{max-width:36em;margin:0 0 10px;color:var(--ink-2)}
         <a class="btn primary" href="zkp/"><span class="en">An illustrated ZKP primer →</span><span class="zh">图解零知识证明：入门讲义 →</span></a>
       </article>
 
-      <a class="show" href="zkaudit/">
-        <div class="vis">
-          <svg class="demo-anim" viewBox="0 0 150 64" aria-hidden="true">
-            <g class="da-tiles"><rect x="4" y="12" width="15" height="18" rx="3"/><rect class="hot" x="22" y="12" width="15" height="18" rx="3"/><rect class="hot" x="40" y="12" width="15" height="18" rx="3"/><rect x="58" y="12" width="15" height="18" rx="3"/></g>
-            <text class="da-cipher" x="4" y="46">9f3a·c1e0·77b2</text>
-            <g class="da-env"><rect x="84" y="14" width="24" height="17" rx="3"/><path d="M84 14 L96 24 L108 14"/></g>
-            <circle class="da-ring" cx="96" cy="22" r="17"/>
-            <g class="da-stamp"><rect x="114" y="12" width="32" height="20" rx="4"/><text x="130" y="23"><tspan class="en">HIT</tspan><tspan class="zh">命中</tspan></text></g>
-          </svg>
-        </div>
-        <div class="status"><span class="live"></span><span class="en">MY ONGOING WORK · INTERACTIVE DEMO</span><span class="zh">在研工作 · 互动演示</span></div>
-        <h3><span class="en">ZKAudit: moderate encrypted content without reading it</span><span class="zh">ZKAudit：不看内容，也能审核加密消息</span></h3>
-        <p><span class="en">Built on zkRule, my first-authored work under review. Send an encrypted message or image; the auditor decides from the ciphertext and a proof alone.</span><span class="zh">基于我第一作者的在投工作 zkRule。发送一条加密消息或一张图片，审核方仅凭密文和证明作出判断。</span></p>
-        <span class="open"><span class="en">Try it </span><span class="zh">打开演示 </span><i>→</i></span>
-      </a>
-
     </div>
+  </div>
+
+  <div class="demo-feature">
+      <a class="show feature" href="cipheraudit/">
+      <div class="vis">
+        <svg class="demo-anim" viewBox="0 0 150 64" aria-hidden="true">
+          <g class="da-tiles"><rect x="4" y="12" width="15" height="18" rx="3"/><rect class="hot" x="22" y="12" width="15" height="18" rx="3"/><rect class="hot" x="40" y="12" width="15" height="18" rx="3"/><rect x="58" y="12" width="15" height="18" rx="3"/></g>
+          <text class="da-cipher" x="4" y="46">9f3a·c1e0·77b2</text>
+          <g class="da-env"><rect x="84" y="14" width="24" height="17" rx="3"/><path d="M84 14 L96 24 L108 14"/></g>
+          <circle class="da-ring" cx="96" cy="22" r="17"/>
+          <g class="da-stamp"><rect x="114" y="12" width="32" height="20" rx="4"/><text x="130" y="23"><tspan class="en">HIT</tspan><tspan class="zh">命中</tspan></text></g>
+        </svg>
+      </div>
+      <div class="status"><span class="live"></span><span class="en">MY ONGOING WORK · INTERACTIVE DEMO</span><span class="zh">在研工作 · 互动演示</span></div>
+      <h3><span class="en">CipherAudit: moderate encrypted content without reading it</span><span class="zh">密文审核：不看内容，也能审核加密消息</span></h3>
+      <p><span class="en">Send an encrypted message or image. The auditor never sees it, yet decides whether it breaks a public rule. Try it live on a real system.</span><span class="zh">发送一条加密消息或一张图片。审核方看不到内容，却能判断它是否违反公开规则。可以在线体验真实系统。</span></p>
+      <span class="open"><span class="en">Try it </span><span class="zh">打开演示 </span><i>→</i></span>
+    </a>
   </div>
 
   <!-- About -->

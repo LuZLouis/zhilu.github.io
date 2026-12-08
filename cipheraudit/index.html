@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZKAudit · moderating encrypted content — Zhi Lu</title>
-<meta name="description" content="Alice sends Bob an end-to-end encrypted message or image. The auditor sees only the ciphertext and a zero-knowledge proof, and still decides whether the content matches a public rule. 审核方只凭密文和零知识证明判断内容是否违规。">
-<meta name="zkaudit-api" content="https://demo.lu-zhi.com">
+<title>CipherAudit · moderating encrypted content — Zhi Lu</title>
+<meta name="description" content="Alice sends Bob an end-to-end encrypted message or image. The auditor never sees the content, yet still decides whether it breaks a public rule.">
+<meta name="audit-api" content="https://demo.lu-zhi.com">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b85c3c'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='600' fill='%23faf9f5' text-anchor='middle'%3EZL%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&display=swap">
 <style>
-/* Tokens identical to lu-zhi.com/zkrule: terracotta = sender (Alice), steel blue = auditor, green = recipient (Bob). */
+/* Tokens: terracotta = sender (Alice), steel blue = auditor, green = recipient (Bob). */
 :root{
   --bg:#faf9f5;--surface:#ffffff;--sunk:#f3f0e8;--ink:#1f1e1c;--ink-2:#3a3732;--muted:#6f6a61;
   --line:#e7e2d6;--line-2:#d3ccbc;
@@ -155,7 +155,7 @@ h1{font:600 clamp(28px,4vw,40px)/1.3 var(--serif-h);margin:0 0 14px;max-width:24
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes rot{to{transform:rotate(360deg)}}
 
-/* how it works: same visual language as the zkRule page */
+/* how it works */
 .how{margin:72px 0 0;padding-top:36px;border-top:1px solid var(--line)}
 .how h2{font:600 26px/1.3 var(--serif-h);margin:0 0 6px}
 .how-sub{color:var(--ink-2);margin:0 0 22px;max-width:46em}
@@ -170,17 +170,12 @@ h1{font:600 clamp(28px,4vw,40px)/1.3 var(--serif-h);margin:0 0 14px;max-width:24
 .stage p{margin:0;font-size:14.5px;line-height:1.75;color:var(--ink-2)}
 .stage svg text{fill:var(--ink);font-family:var(--sans)}
 .stage .tl rect{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
-.stage .tl rect.hot,.stage .cmp rect.hot{fill:var(--bad-soft);stroke:var(--bad)}
+.stage .tl rect.hot{fill:var(--bad-soft);stroke:var(--bad)}
 .stage .tl text{font-weight:600;font-size:14px;text-anchor:middle;dominant-baseline:central}
 .stage .ev rect{fill:var(--env);stroke:var(--env-line);stroke-width:1.2}
 .stage .ev path{fill:none;stroke:var(--env-line);stroke-width:1.2}
 .stage .ar{fill:none;stroke:var(--muted);stroke-width:1.4}
-.stage .wr{fill:none;stroke:var(--line-2);stroke-width:1.2}
-.stage .wr.hotw{stroke:var(--bad);stroke-width:1.8}
-.stage .cmp rect{fill:var(--surface);stroke:var(--line-2);stroke-width:1.1}
-.stage .gate{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.3}
-.stage .gt{font:600 9px var(--mono);text-anchor:middle;dominant-baseline:central;fill:var(--bad-ink)}
-.stage .zk{fill:none;stroke:var(--line-2);stroke-width:1.2;stroke-dasharray:5 4}
+.stage .ok-mark{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .stage .lb{font-size:10.5px;fill:var(--muted)}
 .stage .mo{font:600 11px var(--mono)}
 .stage .mo.c{text-anchor:middle;dominant-baseline:central}
@@ -252,14 +247,14 @@ footer p{margin:0 0 4px}
 <body data-lang="en">
 <header class="top"><div class="bar">
   <a class="back" href="../"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3 5 8l5 5"/></svg><span class="en">Home</span><span class="zh">返回主页</span></a>
-  <span class="brand"><span class="en">ZKAudit<i>content moderation for encrypted messages</i></span><span class="zh">ZKAudit<i>加密消息的内容审核</i></span></span>
+  <span class="brand"><span class="en">CipherAudit<i>content moderation for encrypted messages</i></span><span class="zh">密文审核<i>CipherAudit</i></span></span>
   <div class="lang" role="group" aria-label="Language"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="zh" aria-pressed="false">中</button></div>
 </div></header>
 
 <main class="wrap">
-  <p class="kicker"><span class="en">Live demo</span><span class="zh">在线演示</span><span class="chip"><span class="en">Alice → encrypt &amp; prove → Auditor → Bob</span><span class="zh">Alice → 加密并证明 → 审核方 → Bob</span></span></p>
+  <p class="kicker"><span class="en">Live demo</span><span class="zh">在线演示</span><span class="chip"><span class="en">Alice → encrypt &amp; attest → Auditor → Bob</span><span class="zh">Alice → 加密并附凭证 → 审核方 → Bob</span></span></p>
   <h1><span class="en">The auditor never sees the content. It still knows whether the content breaks a rule.</span><span class="zh">审核方看不到内容，却能确定内容是否违规。</span></h1>
-  <p class="lead"><span class="en">Alice sends Bob an <b>encrypted</b> image or message. The auditor receives only the <b>ciphertext</b> and a <b>zero-knowledge proof</b>, and from these alone decides whether the content matches a public rule. Each run below executes the real system: real encryption, a real proof, real verification and delivery.</span><span class="zh">Alice 给 Bob 发送一张<b>加密</b>的图片或一条消息。审核方只收到<b>密文</b>和一份<b>零知识证明</b>，仅凭这两样判断内容是否命中公开规则。下面每次运行执行的都是真实系统：真实的加密、证明、验证与送达。</span></p>
+  <p class="lead"><span class="en">Alice sends Bob an <b>encrypted</b> image or message. The auditor receives only the <b>ciphertext</b> and a <b>compliance attestation</b>, and from these alone decides whether the content matches a public rule. Each run below executes the real system: real encryption, a real attestation, real verification and delivery.</span><span class="zh">Alice 给 Bob 发送一张<b>加密</b>的图片或一条消息。审核方只收到<b>密文</b>和一份<b>合规凭证</b>，仅凭这两样判断内容是否命中公开规则。下面每次运行执行的都是真实系统：真实的加密、凭证、核验与送达。</span></p>
 
   <div class="ctl">
     <div class="ctl-top">
@@ -284,28 +279,28 @@ footer p{margin:0 0 4px}
       <p class="why" id="why"></p>
     </div>
   </div>
-  <p class="notice"><span class="en"><b>How this hosted demo runs.</b> Alice, the auditor and Bob run as separate, isolated processes on one server, started fresh for your request and deleted afterwards. Alice's encryption and proof are therefore computed on the server, so the server process acting as Alice sees what you submit; in a real deployment that step runs on Alice's own device. The auditor process receives only what the protocol sends it. Please do not submit anything sensitive.</span><span class="zh"><b>这个在线演示如何运行。</b>Alice、审核方和 Bob 是同一台服务器上相互隔离的独立进程，为你的请求新建，结束后删除。因此 Alice 的加密和证明是在服务器上计算的，扮演 Alice 的服务器进程能看到你提交的内容；在真实部署中，这一步在 Alice 自己的设备上完成。审核方进程只收到协议发给它的数据。请不要提交敏感内容。</span></p>
+  <p class="notice"><span class="en"><b>How this hosted demo runs.</b> Alice, the auditor and Bob run as separate, isolated processes on one server, started fresh for your request and deleted afterwards. Alice's encryption and attestation are therefore computed on the server, so the server process acting as Alice sees what you submit; in a real deployment that step runs on Alice's own device. The auditor process receives only what the protocol sends it. Please do not submit anything sensitive.</span><span class="zh"><b>这个在线演示如何运行。</b>Alice、审核方和 Bob 是同一台服务器上相互隔离的独立进程，为你的请求新建，结束后删除。因此 Alice 的加密和凭证是在服务器上生成的，扮演 Alice 的服务器进程能看到你提交的内容；在真实部署中，这一步在 Alice 自己的设备上完成。审核方进程只收到协议发给它的数据。请不要提交敏感内容。</span></p>
 
   <div class="rail" id="rail">
-    <span><b>1</b><span class="en">Alice encrypts &amp; proves</span><span class="zh">Alice 加密并证明</span></span>
-    <span><b>2</b><span class="en">Auditor verifies</span><span class="zh">审核方验证</span></span>
+    <span><b>1</b><span class="en">Alice encrypts &amp; attests</span><span class="zh">Alice 加密并附凭证</span></span>
+    <span><b>2</b><span class="en">Auditor verifies</span><span class="zh">审核方核验</span></span>
     <span><b>3</b><span class="en">Bob receives</span><span class="zh">Bob 接收</span></span>
   </div>
 
   <section class="scene" aria-live="polite">
     <div class="col colA">
-      <div class="actor a"><span class="nm">Alice</span><span class="sub"><span class="en">sender · prover</span><span class="zh">发送方 · 证明者</span></span></div>
+      <div class="actor a"><span class="nm">Alice</span><span class="sub"><span class="en">sender</span><span class="zh">发送方</span></span></div>
       <div class="content" id="alice"></div>
       <p class="meta" id="aliceMeta"></p>
     </div>
 
     <div class="lane" id="lane" aria-hidden="true">
       <svg class="envl" id="envl" viewBox="0 0 52 36"><rect x="1" y="1" width="50" height="34" rx="4"/><path d="M1 1 L26 20 L51 1"/></svg>
-      <span class="cap-s" id="laneCap"><span class="en">ciphertext + proof</span><span class="zh">密文 + 证明</span></span>
+      <span class="cap-s" id="laneCap"><span class="en">ciphertext + attestation</span><span class="zh">密文 + 凭证</span></span>
     </div>
 
     <div class="col colV">
-      <div class="actor v"><span class="nm"><span class="en">Auditor</span><span class="zh">审核方</span></span><span class="sub"><span class="en">verifier · holds the rules, not the key</span><span class="zh">验证者 · 持有规则，没有密钥</span></span></div>
+      <div class="actor v"><span class="nm"><span class="en">Auditor</span><span class="zh">审核方</span></span><span class="sub"><span class="en">holds the rules, not the key</span><span class="zh">持有规则，没有密钥</span></span></div>
       <div>
         <div class="label" style="margin-bottom:6px"><span class="en">What it received and stored</span><span class="zh">它收到并存储的内容</span></div>
         <dl class="kv" id="sees"><dt>—</dt><dd></dd></dl>
@@ -342,22 +337,15 @@ footer p{margin:0 0 4px}
       </div>
       <div class="stage c">
         <svg viewBox="0 0 260 120" aria-hidden="true">
-          <rect class="zk" x="2" y="2" width="256" height="116" rx="10"/>
-          <text class="lb" x="14" y="19"><tspan class="en">ZK circuit · on Alice's device</tspan><tspan class="zh">零知识电路 · 在 Alice 的设备上</tspan></text>
-          <g class="tl sm"><rect x="14" y="28" width="20" height="22" rx="3"/><rect class="hot" x="38" y="28" width="20" height="22" rx="3"/><rect class="hot" x="62" y="28" width="20" height="22" rx="3"/><rect x="86" y="28" width="20" height="22" rx="3"/></g>
-          <path class="wr" d="M24 50 V62 M48 50 V62 M72 50 V62 M96 50 V62"/>
-          <path class="wr hotw" d="M48 50 V62 M72 50 V62"/>
-          <g class="cmp"><rect x="16" y="62" width="16" height="12" rx="2"/><rect class="hot" x="40" y="62" width="16" height="12" rx="2"/><rect class="hot" x="64" y="62" width="16" height="12" rx="2"/><rect x="88" y="62" width="16" height="12" rx="2"/></g>
-          <path class="wr" d="M24 74 Q24 86 52 90 M96 74 Q96 86 68 90 M48 74 V88 M72 74 V88"/>
-          <path class="gate" d="M44 88 Q60 84 76 88 Q74 104 60 110 Q46 104 44 88 Z"/>
-          <text class="gt" x="60" y="97">OR</text>
-          <path class="wr" d="M77 99 H128"/>
-          <rect class="box" x="128" y="88" width="66" height="22" rx="5"/><text class="mo c" x="161" y="100">hit = 1</text>
-          <rect class="box okb" x="128" y="32" width="120" height="22" rx="5"/><text class="mo c" x="188" y="44">Enc(m) = C ✓</text>
-          <text class="lb" x="128" y="72"><tspan class="en">rule result, bound to C</tspan><tspan class="zh">规则结果，与 C 绑定</tspan></text>
+          <g class="ev"><rect x="40" y="40" width="64" height="44" rx="5"/><path d="M40 40 L72 64 L104 40"/></g>
+          <text class="mo" x="114" y="68">C</text>
+          <path class="ar" d="M134 62 H160 M155 57 L161 62 L155 67"/>
+          <rect class="box okb" x="168" y="36" width="72" height="52" rx="8"/>
+          <path class="ok-mark" d="M190 62 L200 72 L218 52"/>
+          <text class="lb" x="204" y="106" text-anchor="middle"><tspan class="en">attestation, bound to C</tspan><tspan class="zh">合规凭证，与 C 绑定</tspan></text>
         </svg>
-        <h3><b>2</b><span class="en">Prove</span><span class="zh">证明</span></h3>
-        <p><span class="en">Inside a zero-knowledge circuit, the device evaluates the public rule on the plaintext and proves that this plaintext is exactly what <i>C</i> encrypts. For images, the circuit runs a public image classifier on the decrypted image, so the check covers the whole image Bob will receive.</span><span class="zh">设备在零知识电路中对明文执行公开规则，并证明这段明文正是 <i>C</i> 加密的内容。对于图片，电路对解密出的图片运行公开的图像分类模型，所以检查覆盖 Bob 将收到的整张图片。</span></p>
+        <h3><b>2</b><span class="en">Attest</span><span class="zh">生成凭证</span></h3>
+        <p><span class="en">Before anything is sent, Alice's device checks the content against the public rules and attaches a compliance attestation to the ciphertext. The attestation cannot be forged and reveals nothing about the content.</span><span class="zh">发送之前，Alice 的设备在本地按公开规则检查内容，并为密文附上一份合规凭证。凭证无法伪造，也不透露内容本身。</span></p>
       </div>
       <div class="stage v">
         <svg viewBox="0 0 260 120" aria-hidden="true">
@@ -365,27 +353,23 @@ footer p{margin:0 0 4px}
           <text class="nm" x="14" y="24"><tspan class="en">Auditor</tspan><tspan class="zh">审核方</tspan></text>
           <text class="lb" x="14" y="38"><tspan class="en">rules, no key</tspan><tspan class="zh">有规则，无密钥</tspan></text>
           <g class="ev"><rect x="8" y="64" width="46" height="30" rx="4"/><path d="M8 64 L31 81 L54 64"/></g>
-          <rect class="box" x="62" y="64" width="52" height="30" rx="4"/><text class="mo c" x="88" y="80">π</text>
-          <text class="lb" x="10" y="110"><tspan class="en">ciphertext + proof</tspan><tspan class="zh">密文 + 证明</tspan></text>
+          <rect class="box okb" x="62" y="64" width="52" height="30" rx="4"/><path class="ok-mark" d="M78 79 L85 86 L98 72"/>
+          <text class="lb" x="10" y="110"><tspan class="en">ciphertext + attestation</tspan><tspan class="zh">密文 + 凭证</tspan></text>
           <path class="ar" d="M122 79 H150 M145 74 L151 79 L145 84"/>
           <g transform="rotate(-6 205 62)"><rect class="stp" x="160" y="46" width="90" height="32" rx="5"/><text class="st" x="205" y="63"><tspan class="en">BLOCKED</tspan><tspan class="zh">拦截</tspan></text></g>
           <text class="lb" x="162" y="102"><tspan class="en">learns only hit = 1</tspan><tspan class="zh">只得知 hit = 1</tspan></text>
         </svg>
-        <h3><b>3</b><span class="en">Verify</span><span class="zh">验证</span></h3>
-        <p><span class="en">The auditor checks the proof against <i>C</i> and the rules. It learns one bit: whether a rule matched. A false claim cannot pass verification, and matching content is not delivered.</span><span class="zh">审核方对照 <i>C</i> 和规则验证证明，只得到一位信息：是否命中规则。虚假的声明无法通过验证，命中规则的内容不会被送达。</span></p>
+        <h3><b>3</b><span class="en">Verify</span><span class="zh">核验</span></h3>
+        <p><span class="en">The auditor checks the attestation against <i>C</i> and the rules. It learns one bit: whether a rule matched. A false claim cannot pass verification, and matching content is not delivered.</span><span class="zh">审核方对照 <i>C</i> 和规则核验凭证，只得到一位信息：是否命中规则。虚假的声明无法通过核验，命中规则的内容不会被送达。</span></p>
       </div>
-    </div>
-    <div class="more">
-      <a class="btn ghost" id="techLink" href="../zkrule/#image"><span class="en">Technical details →</span><span class="zh">技术细节 →</span></a>
-      <span><span class="en">Step through the protocol on a live example: encryption, circuit evaluation, sealed wires and spot checks.</span><span class="zh">用一个实例逐步演示协议：加密、电路求值、封装线值与抽查。</span></span>
     </div>
   </section>
 
 </main>
 
 <footer>
-  <p class="contact"><span class="en">The implementation is not public. For technical details, licensing or collaboration, please contact <a href="mailto:luzhizz@foxmail.com">luzhizz@foxmail.com</a>.</span><span class="zh">实现代码不公开。如需了解技术细节、授权或合作，请联系 <a href="mailto:luzhizz@foxmail.com">luzhizz@foxmail.com</a>。</span></p>
-  <p><span class="en">Zhi Lu · <a href="mailto:luzhizz@foxmail.com">luzhizz@foxmail.com</a> · Based on zkRule, first-authored work under review · <a href="../zkrule/">Technical details</a> · <a href="../zkp/">Illustrated ZKP primer</a></span><span class="zh">路直 · <a href="mailto:luzhizz@foxmail.com">luzhizz@foxmail.com</a> · 基于第一作者在投工作 zkRule · <a href="../zkrule/">技术细节</a> · <a href="../zkp/">图解零知识证明</a></span></p>
+  <p class="contact"><span class="en">The implementation is not public. For licensing or collaboration, please contact <a href="mailto:luzhizz@foxmail.com">luzhizz@foxmail.com</a>.</span><span class="zh">实现代码不公开。如需授权或合作，请联系 <a href="mailto:luzhizz@foxmail.com">luzhizz@foxmail.com</a>。</span></p>
+  <p><span class="en">Zhi Lu · <a href="mailto:luzhizz@foxmail.com">luzhizz@foxmail.com</a></span><span class="zh">路直 · <a href="mailto:luzhizz@foxmail.com">luzhizz@foxmail.com</a></span></p>
   <p class="credits" id="credits"></p>
 </footer>
 
@@ -397,7 +381,7 @@ footer p{margin:0 0 4px}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
   /* The live server. For local testing only, ?api= may point at localhost. */
-  var API=(document.querySelector('meta[name="zkaudit-api"]')||{}).content||"";
+  var API=(document.querySelector('meta[name="audit-api"]')||{}).content||"";
   (function(){var q=new URLSearchParams(location.search).get("api");
     if(q&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q))API=q})();
 
@@ -473,23 +457,22 @@ footer p{margin:0 0 4px}
     var rows=[];
     if(live){
       rows.push(["Ciphertext","密文",'<dd>'+kb(a.ciphertext_bytes)+" · "+esc(short(a.ciphertext_head,40))+'</dd>']);
-      rows.push(["Commitments","承诺",'<dd>'+esc(short(st.file_commitment,12))+" · "+esc(short(st.key_commitment,12))+'</dd>']);
-      rows.push(["Rules and model","规则与模型",'<dd>'+esc(short(st.detection_policy_hash,12))+" · "+esc(short(st.detector_hash,12))+'</dd>']);
-      rows.push(["Proved result","证明的结论",'<dd class="txt">'+(st.claimed_hit?bi("a rule matched (which one is not revealed)","命中了规则（不透露是哪一条）"):bi("no rule matched","未命中任何规则"))+'</dd>']);
+      rows.push(["Rule set","规则集",'<dd>'+esc(short(st.detection_policy_hash,12))+'</dd>']);
+      rows.push(["Verified result","核验结论",'<dd class="txt">'+(st.claimed_hit?bi("a rule matched (which one is not revealed)","命中了规则（不透露是哪一条）"):bi("no rule matched","未命中任何规则"))+'</dd>']);
       if(ps)rows.push(["Plaintext","明文",ps.found?'<dd class="bad">'+bi("found","发现")+'</dd>':
         '<dd class="good">'+bi("not present — searched all "+ps.files+" files, "+kb(ps.bytes)+" of the auditor’s data","不存在 —— 已检索审核方全部 "+ps.files+" 个文件、"+kb(ps.bytes)+" 数据")+'</dd>']);
     }else{
       rows.push(["Ciphertext","密文",'<dd>'+bi("recorded run","录制的运行")+'</dd>']);
-      rows.push(["Proved result","证明的结论",'<dd class="txt">'+(blocked?bi("a rule matched","命中了规则"):bi("no rule matched","未命中任何规则"))+'</dd>']);
+      rows.push(["Verified result","核验结论",'<dd class="txt">'+(blocked?bi("a rule matched","命中了规则"):bi("no rule matched","未命中任何规则"))+'</dd>']);
     }
     sees.innerHTML=rows.map(function(x){return "<dt>"+bi(x[0],x[1])+"</dt>"+x[2]}).join("");
     if(blocked){
       if(it.kind==="image")ruleEls.forEach(function(li){if(li.dataset.r==="dog"){li.className="hit";li.querySelector("i").textContent="✕"}});
-      check.innerHTML='<span class="t">✓ '+bi("Proof verified","证明验证通过")+'</span><span class="stamp bad">'+bi("BLOCKED","拦截")+'</span>';
+      check.innerHTML='<span class="t">✓ '+bi("Attestation verified","凭证核验通过")+'</span><span class="stamp bad">'+bi("BLOCKED","拦截")+'</span>';
       if(it.kind==="text"){var h=textRule(it.text);if(h){markHit(it.text,h.span);$("aliceMeta").innerHTML=bi("Alice’s side: matches “","Alice 一侧：命中“")+h.rule.t+bi("”","”")}}
     }else if(released){
       ruleEls.forEach(function(li){li.className="pass";li.querySelector("i").textContent="✓"});
-      check.innerHTML='<span class="t">✓ '+bi("Proof verified","证明验证通过")+'</span><span class="stamp ok">'+bi("ALLOWED","放行")+'</span>';
+      check.innerHTML='<span class="t">✓ '+bi("Attestation verified","凭证核验通过")+'</span><span class="stamp ok">'+bi("ALLOWED","放行")+'</span>';
     }else{
       check.innerHTML='<span class="t">'+esc(r.state)+'</span>';
     }
@@ -509,16 +492,16 @@ footer p{margin:0 0 4px}
     }
     var al=r.alice||{};
     if(live&&it.kind==="image"&&al.width)$("aliceMeta").innerHTML=bi("Original "+al.width+" × "+al.height+" · "+kb(al.original_bytes)+" of pixels, encrypted in full","原图 "+al.width+" × "+al.height+" · "+kb(al.original_bytes)+" 像素数据，整张加密");
-    cap.innerHTML=blocked?bi("<b>Blocked.</b> The proof shows that the "+(it.kind==="image"?"image":"message")+" matches a rule, so the auditor does not release it. It reached this verdict without seeing the content.",
-                              "<b>拦截。</b>证明表明这条"+(it.kind==="image"?"图片":"消息")+"命中规则，审核方因此不予放行。它在看不到内容的情况下作出了这个判断。")
-               :released?(it.kind==="image"?bi("<b>Delivered.</b> The proof shows that no rule matches, so the auditor releases the ciphertext and Bob decrypts the original image, identical to what Alice sent.",
-                                                 "<b>送达。</b>证明表明未命中任何规则，审核方放行密文，Bob 解密得到原图，与 Alice 发送的完全一致。")
-                                  :bi("<b>Delivered.</b> The proof shows that no rule matches, so the auditor releases the ciphertext and Bob decrypts it with his key.",
-                            "<b>送达。</b>证明表明未命中任何规则，审核方放行密文，Bob 用自己的密钥解密。")):"";
+    cap.innerHTML=blocked?bi("<b>Blocked.</b> The attestation shows that the "+(it.kind==="image"?"image":"message")+" matches a rule, so the auditor does not release it. It reached this verdict without seeing the content.",
+                              "<b>拦截。</b>凭证表明这条"+(it.kind==="image"?"图片":"消息")+"命中规则，审核方因此不予放行。它在看不到内容的情况下作出了这个判断。")
+               :released?(it.kind==="image"?bi("<b>Delivered.</b> The attestation shows that no rule matches, so the auditor releases the ciphertext and Bob decrypts the original image, identical to what Alice sent.",
+                                                 "<b>送达。</b>凭证表明未命中任何规则，审核方放行密文，Bob 解密得到原图，与 Alice 发送的完全一致。")
+                                  :bi("<b>Delivered.</b> The attestation shows that no rule matches, so the auditor releases the ciphertext and Bob decrypts it with his key.",
+                            "<b>送达。</b>凭证表明未命中任何规则，审核方放行密文，Bob 用自己的密钥解密。")):"";
     var t=r.timings;
     if(live&&t){
-      times.innerHTML=bi("<b>Measured on the server</b> ("+(r.server&&r.server.cpus)+" vCPU) · open a new session "+s2(t.open_session_s)+" · encrypt and upload "+s2(t.encrypt_upload_s)+" · proof, generated by Alice and checked by the auditor together "+s2(t.proof_s)+" · verdict "+s2(t.verdict_s)+" · message total "+s2(t.message_total_s)+". The first message of a new session also proves the session itself. Proof generation uses our proprietary acceleration techniques.",
-                         "<b>服务器实测</b>（"+(r.server&&r.server.cpus)+" 个 vCPU）· 建立新会话 "+s2(t.open_session_s)+" · 加密并上传 "+s2(t.encrypt_upload_s)+" · 证明（Alice 生成、审核方同步验证）"+s2(t.proof_s)+" · 判定 "+s2(t.verdict_s)+" · 消息合计 "+s2(t.message_total_s)+"。新会话的第一条消息还要证明会话本身。证明生成采用我们自有的加速技术。");
+      times.innerHTML=bi("<b>Measured on the server</b> ("+(r.server&&r.server.cpus)+" vCPU) · open a new session "+s2(t.open_session_s)+" · encrypt and upload "+s2(t.encrypt_upload_s)+" · compliance check (Alice attests, the auditor verifies) "+s2(t.proof_s)+" · verdict "+s2(t.verdict_s)+" · message total "+s2(t.message_total_s)+". Uses our proprietary acceleration techniques.",
+                         "<b>服务器实测</b>（"+(r.server&&r.server.cpus)+" 个 vCPU）· 建立新会话 "+s2(t.open_session_s)+" · 加密并上传 "+s2(t.encrypt_upload_s)+" · 合规检查（Alice 生成凭证、审核方同步核验）"+s2(t.proof_s)+" · 判定 "+s2(t.verdict_s)+" · 消息合计 "+s2(t.message_total_s)+"。采用我们自有的加速技术。");
     }else if(!live){
       times.innerHTML=it.note||"";
     }
@@ -529,8 +512,8 @@ footer p{margin:0 0 4px}
     if(busy)return;lock(true);reset();step(1);showAlice(it);
     var t0=Date.now(),queued=false;
     var tick=function(){if(queued){cap.innerHTML=bi("<b>Waiting for the server.</b> Another visitor’s run is in progress … "+Math.round((Date.now()-t0)/1000)+" s","<b>等待服务器。</b>正在处理另一位访客的提交 …… "+Math.round((Date.now()-t0)/1000)+" 秒");return}
-      cap.innerHTML=bi("<b>Running on the server.</b> Alice encrypts the "+(it.kind==="image"?"image":"message")+" and proves it against the rules; the auditor verifies the proof as it is produced … "+Math.round((Date.now()-t0)/1000)+" s",
-                                         "<b>正在服务器上运行。</b>Alice 加密"+(it.kind==="image"?"图片":"消息")+"并针对规则生成证明，审核方同步验证 …… "+Math.round((Date.now()-t0)/1000)+" 秒")};
+      cap.innerHTML=bi("<b>Running on the server.</b> Alice encrypts the "+(it.kind==="image"?"image":"message")+" and checks it against the rules; the auditor verifies the attestation as it arrives … "+Math.round((Date.now()-t0)/1000)+" s",
+                                         "<b>正在服务器上运行。</b>Alice 加密"+(it.kind==="image"?"图片":"消息")+"并按规则生成凭证，审核方同步核验 …… "+Math.round((Date.now()-t0)/1000)+" 秒")};
     tick();timer=setInterval(tick,1000);
     var res=null,why="";
     try{
@@ -613,8 +596,7 @@ footer p{margin:0 0 4px}
     $("hint").innerHTML=m==="photo"?bi("Choose an image for Alice to send","选择一张图片由 Alice 发送"):bi("Type a message or choose an example","输入消息或选择示例");
     ruleEls.forEach(function(li){li.hidden=(m==="photo")!==(li.dataset.r==="dog")});
     if(DEF)show(last[m]||DEF[m]);
-    $("techLink").href="../zkrule/#"+(m==="photo"?"image":"message");
-    updateSubmit()}
+        updateSubmit()}
   tabs.forEach(function(t){t.addEventListener("click",function(){setMode(t.dataset.mode)})});
   /* A wait left over from an earlier visit (another tab, a reload) is taken from the server. */
   if(API)fetch(API+"/api/info",{mode:"cors",credentials:"omit"}).then(function(r){return r.json()}).then(function(j){if(j&&j.wait_s>0)coolFor(j.wait_s)}).catch(function(){});
