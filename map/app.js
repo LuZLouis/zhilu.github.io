@@ -11,13 +11,13 @@ const map=L.map('world',{zoomControl:false,preferCanvas:true,zoomSnap:.25,minZoo
 map.attributionControl.setPrefix(false);map.attributionControl.addAttribution('Natural Earth · 省界 cn-atlas')
 // 手绘风底图：陆地、省份都是矢量色块，不再使用写实地形瓦片
 map.createPane('land').style.zIndex=250
-const paper=L.canvas({pane:'land',padding:.3})
+const paper=L.canvas({pane:'land',padding:.2})
 const SEA='#bde6ee',WARM=['#ffc9b6','#ffdca6','#ffc6d0','#ffd2ad','#fbbfae','#ffe3b8']
 let provLayer
 const been=()=>trips.filter(t=>!t.wish)
 const lit=()=>new Set(been().filter(t=>t.r[1]==='CN').map(t=>t.r[2].slice(0,2)))
 const dream=()=>new Set(trips.filter(t=>t.wish&&t.r[1]==='CN').map(t=>t.r[2].slice(0,2)))
-function provStyle(f){const k=f.properties.n.slice(0,2),on=lit().has(k),hope=!on&&dream().has(k),i=[...f.properties.n].reduce((a,c)=>a+c.charCodeAt(0),0);return{renderer:paper,interactive:false,color:'#fff',weight:1.4,opacity:.95,fillOpacity:1,fillColor:on?WARM[i%WARM.length]:hope?'#d3ebf6':'#e3efc6',lineJoin:'round'}}
+function provStyle(f){const k=f.properties.n.slice(0,2),on=lit().has(k),hope=!on&&dream().has(k),i=[...f.properties.n].reduce((a,c)=>a+c.charCodeAt(0),0);return{renderer:paper,interactive:false,color:'#fff',weight:1.4,opacity:.95,fillOpacity:1,smoothFactor:1.4,fillColor:on?WARM[i%WARM.length]:hope?'#d3ebf6':'#e3efc6',lineJoin:'round'}}
 fetch('provinces.json').then(r=>r.json()).then(g=>{provLayer=L.geoJSON(g,{style:provStyle,pane:'land'}).addTo(map)}).catch(()=>{})
 mountAtlas(map)
 const dots=L.layerGroup().addTo(map),ll=r=>[r[4],r[3]],mobile=()=>innerWidth<761
@@ -96,14 +96,14 @@ for(const [kind,size,spots] of [
  ['palm',[36,38],[[18.9,109.9],[1.9,103.3],[13.5,100.6],[8,80.6]]]
 ])for(const [y,x] of spots)L.marker([y,x],{pane:'decor',interactive:false,keyboard:false,icon:L.divIcon({className:'art '+kind,html:ART[kind],iconSize:size})}).addTo(decor)
 function dress(){const z=map.getZoom(),on=z>=2.4&&z<8;if(on!==map.hasLayer(decor))on?decor.addTo(map):decor.remove();map.getContainer().style.setProperty('--art',Math.min(1.25,Math.max(.5,.42+z*.13)))}
-map.on('zoomend',dress);dress()
+map.on('zoomstart',()=>decor.remove());map.on('zoomend',dress);dress()
 map.on('moveend',paint)
 function render(){
 const b=been(),wishes=trips.length-b.length
 $('stats').innerHTML=[['国',new Set(b.map(t=>t.r[1])).size],['省',lit().size],['城',new Set(b.map(t=>t.r.slice(0,3).join('|'))).size],...(wishes?[['想去',wishes]]:[])].map(([n,v])=>'<span><strong>'+v+'</strong>'+n+'</span>').join('')
 paint()
 }
-function locate(r){hide();current=r[1];go(ll(r),11)}
+function locate(r){hide();current=r[1];go(ll(r),7.6)}
 
 function hide(){document.body.classList.remove("finding");q.blur();out.hidden=true;q.value='';$('clear').hidden=true}
 $('clear').onclick=hide
@@ -177,15 +177,14 @@ fetch('features.json').then(r=>r.json()).then(a=>{features=a;
 // 跨越 180° 经线的轮廓（俄罗斯、斐济等）接回同一侧，避免横贯地图的描边
 for(const f of features){const g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;let lo=180,hi=-180;for(const p of polys)for(const [x] of p[0]){if(x<lo)lo=x;if(x>hi)hi=x}
  if(hi-lo>300)for(const p of polys)for(const ring of p)for(const c of ring)if(c[0]<0)c[0]+=360}
-L.geoJSON(features,{pane:'land',style:{renderer:paper,interactive:false,color:'#fff',weight:7,opacity:.9,fill:false,lineJoin:'round'}}).addTo(map).bringToBack()
-L.geoJSON(features,{pane:'land',style:{renderer:paper,weight:1,color:'#f7f0da',opacity:1,fillColor:'#f7f0da',fillOpacity:1},onEachFeature:(f,l)=>l.on('click',e=>{if(!out.hidden){hide();return}if(names[f.id]&&map.getZoom()<8)country(f.id)})}).addTo(map);provLayer?.bringToFront()
+L.geoJSON(features,{pane:'land',style:{renderer:paper,weight:1,color:'#f7f0da',opacity:1,fillColor:'#f7f0da',fillOpacity:1,smoothFactor:1.6},onEachFeature:(f,l)=>l.on('click',e=>{if(!out.hidden){hide();return}if(names[f.id]&&map.getZoom()<8)country(f.id)})}).addTo(map);provLayer?.bringToFront()
 }).catch(e=>{q.placeholder='无法加载城市，请刷新';console.error(e)})
 function softenEdges(){
  const side=map.options.crs.scale(map.getZoom()),m=map.latLngToContainerPoint([0,0]),x=m.x-side/2,y=m.y-side/2
  const tint='linear-gradient(to right,'+SEA+' '+(x-1)+'px,transparent '+(x+side*.055)+'px, transparent '+(x+side*.945)+'px,'+SEA+' '+(x+side-1)+'px),linear-gradient(to bottom,'+SEA+' '+(y+1)+'px,transparent '+(y+side*.09)+'px,transparent '+(y+side*.91)+'px,'+SEA+' '+(y+side-1)+'px)'
  document.querySelector('.mist').style.setProperty('--edges',tint)
 }
-map.on('moveend resize',softenEdges);softenEdges()
+
 
 const card=$('card')
 $('grip').onclick=()=>card.classList.toggle('compact')

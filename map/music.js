@@ -76,7 +76,7 @@
     out.connect(comp).connect(ctx.destination)
     const dry = ctx.createGain(); dry.gain.value = .9; dry.connect(out)
     // 混响：程序生成的衰减噪声脉冲
-    const verb = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 3.6), ir = ctx.createBuffer(2, len, ctx.sampleRate)
+    const verb = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate)
     for (let c = 0; c < 2; c++) {
       const d = ir.getChannelData(c); let lp = 0
       for (let i = 0; i < len; i++) {
@@ -125,8 +125,8 @@
     const pad = (t, notes, d) => {                       // 铺底：慢起的暖色长音
       const dur = d * BEAT
       notes.forEach((m, i) => {
-        const g = voice(t, hz(m), dur + 1.6, 1, [[1, 1, 'sine'], [1.004, .6, 'triangle'], [.5, .35, 'sine']], .55, (i - 1.5) * .35)
-        const a = .016
+        const g = voice(t, hz(m), dur + 1.6, 1, [[1, 1, 'sine'], [1.004, .6, 'triangle']], .55, (i - 1.5) * .35)
+        const a = .019
         g.setValueAtTime(0, t); g.linearRampToValueAtTime(a, t + dur * .45); g.linearRampToValueAtTime(a * .8, t + dur); g.linearRampToValueAtTime(0, t + dur + 1.5)
       })
     }

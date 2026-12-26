@@ -194,3 +194,16 @@ textarea{resize:vertical;font-family:var(--cjk);line-height:1.7}
 #away[hidden]{display:none}body.sealed #away,body.finding #away{display:none}
 #box.album #list .entry.bare{background:linear-gradient(150deg,#ffd9c7,#ffe9c9 60%,#f6d9cf);color:#5a463c}
 #box.album #list .entry.bare span{background:none;text-shadow:none}#box.album #list .entry.bare small{color:#8a6f60}
+
+/* ───── 流畅度：去掉地图上方的实时模糊、常驻动画和滤镜 ───── */
+.glass,nav,.tools,.search,#historyBtn,aside,dialog,#card,#away,#veil{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.glass{background:linear-gradient(145deg,#fffdf6f2,#fffaf0ea)}
+nav,.tools,.search,#historyBtn,aside{background-color:#fffdf6f0}
+dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:#2a241b73}
+#veil{background:radial-gradient(120% 85% at 50% 28%,#fdfaf2,#f6efe2 55%,#eadfcc)}
+.art svg{filter:none}.art.wave svg{animation:none}
+.sky i{filter:none}
+.badge span,.badge.group span{animation:none}
+.badge.drop span{animation:drop .7s var(--ease) both}
+.art{animation:photoIn .35s ease both}
+#card,#away{background:linear-gradient(145deg,#fffdf6f7,#fffaf0f2)!important}
