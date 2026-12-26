@@ -32,8 +32,8 @@
     if (!r.ok) throw Object.assign(Error((await r.text()).slice(0, 200)), { status: r.status })
     return r.status === 204 ? null : r.json().catch(() => null)
   }
-  const local = row => ({ id: row.id, r: [row.name, row.cc, row.region, row.lon, row.lat, row.en || ''], day: row.day || '', note: row.note || '', manual: !!row.manual, photos: Array.isArray(row.photos) ? row.photos : [] })
-  const remote = t => ({ name: t.r[0], cc: t.r[1], region: t.r[2] || '', lon: t.r[3], lat: t.r[4], en: t.r[5] || '', day: t.day || '', note: t.note || '', manual: !!t.manual, photos: t.photos || [] })
+  const local = row => ({ id: row.id, r: [row.name, row.cc, row.region, row.lon, row.lat, row.en || ''], day: row.day || '', note: row.note || '', manual: !!row.manual, wish: !!row.wish, photos: Array.isArray(row.photos) ? row.photos : [] })
+  const remote = t => ({ name: t.r[0], cc: t.r[1], region: t.r[2] || '', lon: t.r[3], lat: t.r[4], en: t.r[5] || '', day: t.day || '', note: t.note || '', manual: !!t.manual, wish: !!t.wish, photos: t.photos || [] })
   const back = { Prefer: 'return=representation' }
 
   window.Cloud = {

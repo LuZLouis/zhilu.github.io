@@ -14,8 +14,10 @@ map.createPane('land').style.zIndex=250
 const paper=L.canvas({pane:'land',padding:.3})
 const SEA='#bde6ee',WARM=['#ffc9b6','#ffdca6','#ffc6d0','#ffd2ad','#fbbfae','#ffe3b8']
 let provLayer
-const lit=()=>new Set(trips.filter(t=>t.r[1]==='CN').map(t=>t.r[2].slice(0,2)))
-function provStyle(f){const on=lit().has(f.properties.n.slice(0,2)),i=[...f.properties.n].reduce((a,c)=>a+c.charCodeAt(0),0);return{renderer:paper,interactive:false,color:'#fff',weight:1.4,opacity:.95,fillOpacity:1,fillColor:on?WARM[i%WARM.length]:'#e3efc6',lineJoin:'round'}}
+const been=()=>trips.filter(t=>!t.wish)
+const lit=()=>new Set(been().filter(t=>t.r[1]==='CN').map(t=>t.r[2].slice(0,2)))
+const dream=()=>new Set(trips.filter(t=>t.wish&&t.r[1]==='CN').map(t=>t.r[2].slice(0,2)))
+function provStyle(f){const k=f.properties.n.slice(0,2),on=lit().has(k),hope=!on&&dream().has(k),i=[...f.properties.n].reduce((a,c)=>a+c.charCodeAt(0),0);return{renderer:paper,interactive:false,color:'#fff',weight:1.4,opacity:.95,fillOpacity:1,fillColor:on?WARM[i%WARM.length]:hope?'#d3ebf6':'#e3efc6',lineJoin:'round'}}
 fetch('provinces.json').then(r=>r.json()).then(g=>{provLayer=L.geoJSON(g,{style:provStyle,pane:'land'}).addTo(map)}).catch(()=>{})
 mountAtlas(map)
 const dots=L.layerGroup().addTo(map),ll=r=>[r[4],r[3]],mobile=()=>innerWidth<761
@@ -24,7 +26,8 @@ function focus(k){
  $('global').classList.toggle('active',!k);$('nation').classList.toggle('active',k==='CN')
  $('areas').textContent=(!k?'选国家':k==='CN'?'选地区':names[k][0])+' ›'
  if(!k)return goBounds([[-54,-179],[77,179]],{})
- if(k==='CN'){const pts=trips.filter(t=>t.r[1]==='CN').map(t=>ll(t.r));if(pts.length>1)return goBounds(pts,mobile()?{paddingTopLeft:[34,96],paddingBottomRight:[34,innerHeight>620?236:60],maxZoom:6.5}:{paddingTopLeft:[innerWidth>1100?430:80,110],paddingBottomRight:[110,90],maxZoom:6.5});return go(mobile()?[30,112]:[34,105],mobile()?3.6:4.4)}
+ if(k!=='CN')needWorld()
+ if(k==='CN'){const pts=been().filter(t=>t.r[1]==='CN').map(t=>ll(t.r));if(pts.length>1)return goBounds(pts,mobile()?{paddingTopLeft:[34,96],paddingBottomRight:[34,innerHeight>620?236:60],maxZoom:6.5}:{paddingTopLeft:[innerWidth>1100?430:80,110],paddingBottomRight:[110,90],maxZoom:6.5});return go(mobile()?[30,112]:[34,105],mobile()?3.6:4.4)}
  let f=features.find(x=>x.id===k),n=names[k]
  let bounds=f?L.geoJSON(f).getBounds():null
  if(bounds?.isValid()&&bounds.getEast()-bounds.getWest()<105)goBounds(bounds,{padding:[45,95],maxZoom:10})
@@ -55,14 +58,18 @@ function paint(){
  }
  for(let a of groups)space(a.p,58,56)
  for(let {loc,p,items} of groups){
- let t=items[0],unique=[...new Set(items.map(i=>i.r[0]))],many=unique.length>1
+ let t=items.find(i=>!i.wish)||items[0],hope=items.every(i=>i.wish),unique=[...new Set(items.map(i=>i.r[0]))],many=unique.length>1
  let title=unique.join('、'),caption=many?[...new Set(items.map(v=>v.r[2].replace(/自治区|省|市/g,'')))]:[title]
  let txt=caption.length===1&&caption[0].length<=5?caption[0]:''
- let show=txt&&z>=3.4&&space(p.add([0,42]),txt.length*14+18,22),pic=gallery(t.r,t)[0],tilt=(t.r[0].charCodeAt(0)%9)-4
- let m=L.marker(loc,{title,icon:L.divIcon({className:'badge'+(many?' group':'')+(intro?' drop':''),iconSize:[58,58],iconAnchor:[29,29],html:'<span style="--tilt:'+tilt+'deg;--lag:'+(-(order*.37)%3)+'s'+(intro?';animation-delay:'+(order++*60)+'ms':'')+'"><i>'+(pic?'<img alt="" src="'+esc(pic.thumb)+'">':'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C10 19 2 14 2 8a5.4 5.4 0 0 1 10-3 5.4 5.4 0 0 1 10 3c0 6-8 11-10 13Z"/></svg>')+'</i>'+(many?'<b>'+unique.length+'</b>':'')+'</span>'+(show?'<em>'+esc(txt)+'</em>':'')})}).addTo(dots)
+ let show=txt&&z>=3.4&&space(p.add([0,42]),txt.length*14+18,22),pic=hope?null:gallery(t.r,t)[0],tilt=(t.r[0].charCodeAt(0)%9)-4
+ let m=L.marker(loc,{title,icon:L.divIcon({className:'badge'+(many?' group':'')+(hope?' wish':'')+(intro?' drop':''),iconSize:[58,58],iconAnchor:[29,29],html:'<span style="--tilt:'+tilt+'deg;--lag:'+(-(order*.37)%3)+'s'+(intro?';animation-delay:'+(order++*60)+'ms':'')+'"><i>'+(pic?'<img alt="" src="'+esc(pic.thumb)+'">':(hope?'<svg viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.6 2.7 6 6.5.7-4.9 4.4 1.4 6.4-5.7-3.3-5.7 3.3 1.4-6.4L2.8 9.3l6.5-.7Z"/></svg>':'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C10 19 2 14 2 8a5.4 5.4 0 0 1 10-3 5.4 5.4 0 0 1 10 3c0 6-8 11-10 13Z"/></svg>'))+'</i>'+(many?'<b>'+unique.length+'</b>':'')+'</span>'+(show?'<em>'+esc(txt)+'</em>':'')})}).addTo(dots)
  m.on('click',()=>{hide();AtlasMusic.chime(t.r[0].charCodeAt(0)+items.length);if(many&&z<13)map.fitBounds(items.map(i=>ll(i.r)),{padding:[80,125],maxZoom:Math.min(z+3,14)});else if(items.length===1)edit(t.r,t);else{start(title);items.forEach(i=>item(i.r[0],i.day||'查看记录',()=>{hide();edit(i.r,i)}))}})
  }
  if(z<7.5){
+ // 屏幕外还有去过的地方时，给一个一键看全的提示
+ {const far=[...new Set(been().filter(t=>!bounds.contains(ll(t.r))).map(t=>t.r[0]))],all=new Set(been().map(t=>t.r[0])).size,pill=$('away')
+ pill.hidden=!(ready&&z<=6.6&&far.length&&far.length<all/2)
+ if(!pill.hidden)pill.lastChild.textContent=far[0]+(far.length>1?' 等 '+far.length+' 站':'')+'在屏幕外'}
  for(let [y,x,n,min,w] of landscape)if(z>=min+1.65)label([y,x].map((v,i)=>v-(i?0:w?0:.9)),n,null,'geo'+(w?' water':''))
  if(!current||z<3)for(let k of new Set(['CN','US','RU','BR','AU','CA','IN','JP','FR','GB','EG','ZA','AR','ID','MN','KR','KZ',...Object.keys(names)])){
  let n=names[k];if(!n||z<3&&!['CN','US','RU','BR','AU','CA','IN','FR','EG','ZA'].includes(k))continue
@@ -92,7 +99,8 @@ function dress(){const z=map.getZoom(),on=z>=2.4&&z<8;if(on!==map.hasLayer(decor
 map.on('zoomend',dress);dress()
 map.on('moveend',paint)
 function render(){
-$('stats').innerHTML=[['个国家 / 地区',new Set(trips.map(t=>t.r[1])).size],['个目的地',new Set(trips.map(t=>t.r.slice(0,3).join('|'))).size]].map(([n,v])=>'<span><strong>'+v+'</strong>'+n+'</span>').join('')
+const b=been(),wishes=trips.length-b.length
+$('stats').innerHTML=[['国',new Set(b.map(t=>t.r[1])).size],['省',lit().size],['城',new Set(b.map(t=>t.r.slice(0,3).join('|'))).size],...(wishes?[['想去',wishes]]:[])].map(([n,v])=>'<span><strong>'+v+'</strong>'+n+'</span>').join('')
 paint()
 }
 function locate(r){hide();current=r[1];go(ll(r),11)}
@@ -125,7 +133,7 @@ let hits=[];for(let i=0;i<rows.length;i++)if(lookup[i].includes(s))hits.push(row
 hits.sort((a,b)=>a[0].length-b[0].length).slice(0,60).forEach(city)
 if(out.children.length==1)item('未找到城市','请试试英文名，或选择国家后手动添加',()=>{q.value='';search()})
 }
-q.oninput=q.onfocus=search;$('find').onclick=$('add').onclick=()=>{document.body.classList.add('finding');q.value='';q.focus();search()}
+q.oninput=q.onfocus=search;$('find').onclick=$('add').onclick=()=>{needWorld();document.body.classList.add('finding');q.value='';q.focus();search()}
 $('close').onclick=()=>box.close()
 function commit(){try{localStorage.setItem('atlas-cache',JSON.stringify(trips))}catch{};provLayer?.setStyle(provStyle);render()}
 async function sync(btn,work){
@@ -134,21 +142,25 @@ async function sync(btn,work){
  catch(e){console.error(e);if(e.status===401){alert('登录已过期，请重新输入口令。');location.reload()}else alert('没有保存上：可能是网络不通，请稍后再试。');return false}
  finally{if(btn?.isConnected){btn.disabled=false;btn.textContent=label}}
 }
-function formView(r,t){hide();box.classList.remove('immersive','cityView','album');box.scrollTop=0;
+function formView(r,t,asWish){hide();box.classList.remove('immersive','cityView','album');box.scrollTop=0;
 let manual=!r[0]||t?.manual
-content.innerHTML='<h2>'+esc(r[0]||'添加城市')+'</h2><p>'+esc(names[r[1]][0]+' '+r[2])+'</p><form id="form">'+(manual?'<label>城市名</label><input required id="town" placeholder="城市名" value="'+esc(r[0])+'"><label>经度、纬度（默认国家中心）</label><input type=number step=any required min=-180 max=180 id=lon value="'+r[3]+'"><input type=number step=any required min=-90 max=90 id=lat value="'+r[4]+'">':'')+'<label>旅行日期（可选）</label><input type=date id=day><label>一起做了什么？</label><textarea id=note rows=4 maxlength=2000 placeholder="写下想记住的瞬间…"></textarea><button class=primary>'+(t?'保存修改':'点亮这座城市')+'</button>'+(t?'<button type=button id=del>删除</button><button type=button id=again>再记一次</button>':'')+'</form>'
+content.innerHTML='<h2>'+esc(r[0]||'添加城市')+'</h2><p>'+esc(names[r[1]][0]+' '+r[2])+'</p><form id="form">'+(manual?'<label>城市名</label><input required id="town" placeholder="城市名" value="'+esc(r[0])+'"><label>经度、纬度（默认国家中心）</label><input type=number step=any required min=-180 max=180 id=lon value="'+r[3]+'"><input type=number step=any required min=-90 max=90 id=lat value="'+r[4]+'">':'')+'<div class=seg id=kind><button type=button>去过</button><button type=button>想去</button></div><label id=dayLabel>旅行日期（可选）</label><input type=date id=day><label id=noteLabel>一起做了什么？</label><textarea id=note rows=4 maxlength=2000 placeholder="写下想记住的瞬间…"></textarea><button class=primary>'+(t?'保存修改':'点亮这座城市')+'</button>'+(t?'<button type=button id=del>删除</button><button type=button id=again>再记一次</button>':'')+'</form>'
+let wish=t?!!t.wish:!!asWish
+const kind=()=>{[...$('kind').children].forEach((b,i)=>b.classList.toggle('on',!!i===wish));$('dayLabel').textContent=wish?'打算什么时候去（可选）':'旅行日期（可选）';$('noteLabel').textContent=wish?'想一起去做什么？':'一起做了什么？';$('note').placeholder=wish?'比如：吃一顿火锅、看一场日出…':'写下想记住的瞬间…';content.querySelector('#form .primary').textContent=t?'保存修改':wish?'加入想去清单':'点亮这座城市'}
+;[...$('kind').children].forEach((b,i)=>b.onclick=()=>{wish=!!i;kind()});kind()
 if(t){$('day').value=t.day;$('note').value=t.note;$('del').onclick=async()=>{if(confirm('删除这次旅行记录？'+(t.photos?.length?'上传的 '+t.photos.length+' 张照片也会一起删除。':''))&&await sync($('del'),async()=>{await Cloud.remove(t.id);await Cloud.erase((t.photos||[]).flatMap(ph=>[ph.p,ph.s])).catch(()=>{});trips=trips.filter(x=>x!==t)}))box.close()};$('again').onclick=()=>formView(r)}
-$('form').onsubmit=async e=>{e.preventDefault();let a={r:manual?[$('town').value.trim(),r[1],r[2],+$('lon').value,+$('lat').value]:r,manual:!!manual,day:$('day').value,note:$('note').value,photos:t?.photos||[]};if(!a.r[0])return
+$('form').onsubmit=async e=>{e.preventDefault();let a={r:manual?[$('town').value.trim(),r[1],r[2],+$('lon').value,+$('lat').value]:r,manual:!!manual,day:$('day').value,note:$('note').value,photos:t?.photos||[],wish};if(!a.r[0])return
  if(await sync(e.submitter,async()=>{const row=t?await Cloud.update(t.id,a):await Cloud.add(a);trips=[row,...trips.filter(x=>x!==t)]}))box.close()};box.showModal()
 }
-const album=()=>[...trips].sort((a,b)=>b.day.localeCompare(a.day))
+const album=()=>[...trips].sort((a,b)=>(a.wish-b.wish)||b.day.localeCompare(a.day))
 $('historyBtn').onclick=()=>{hide();box.classList.remove('immersive','cityView');box.classList.add('album')
-const places=new Set(trips.map(t=>t.r.slice(0,3).join('|'))).size,lands=new Set(trips.map(t=>t.r[1])).size
+const places=new Set(been().map(t=>t.r.slice(0,3).join('|'))).size,lands=new Set(been().map(t=>t.r[1])).size
 content.innerHTML='<div class=albumHead><div><h2>我们的足迹</h2><small>'+places+' 个目的地 · '+lands+' 个国家 / 地区</small></div><button id=play class=primary><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>放映</button></div><div id=list></div><div class=albumFoot><span>两个人看到的是同一份，改动会自动同步</span><button id=exp>导出备份</button><button id=lock>锁上</button></div>'
 if(!trips.length)$('list').innerHTML='<p>还没有足迹。点「记一站」，选一座你们一起去过的城市吧。</p>'
 let n=0
-for(let t of album()){let b=document.createElement('button');b.className='entry';b.style.setProperty('--i',n++);let pic=gallery(t.r,t)[0];b.innerHTML=(pic?'<img loading="lazy" alt="" src="'+esc(pic.thumb)+'">':'')+'<span>'+esc(t.r[0])+'<small>'+esc(nice(t.day)||pic?.name||t.note||names[t.r[1]][0])+'</small></span><i>›</i>';b.onclick=()=>{AtlasMusic.chime(t.r[0].charCodeAt(0));locate(t.r);edit(t.r,t)};$('list').append(b)}
-$('play').hidden=!album().some(t=>gallery(t.r,t).length);$('play').onclick=screening
+let split=false
+for(let t of album()){if(t.wish&&!split){split=true;let h=document.createElement('h3');h.textContent='想去的地方';$('list').append(h)}let b=document.createElement('button');b.className='entry'+(t.wish?' wish':'')+(t.wish||gallery(t.r,t).length?'':' bare');b.style.setProperty('--i',n++);let pic=gallery(t.r,t)[0];b.innerHTML=(pic?'<img loading="lazy" alt="" src="'+esc(pic.thumb)+'">':'')+'<span>'+esc(t.r[0])+'<small>'+esc(nice(t.day)||pic?.name||t.note||names[t.r[1]][0])+'</small></span><i>›</i>';b.onclick=()=>{AtlasMusic.chime(t.r[0].charCodeAt(0));locate(t.r);edit(t.r,t)};$('list').append(b)}
+$('play').hidden=!been().some(t=>gallery(t.r,t).length);$('play').onclick=screening
 $('exp').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(trips)],{type:'application/json'}));a.download='OurAtlas.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('lock').onclick=()=>{if(confirm('锁上地图？下次打开需要重新输入口令。')){Cloud.lock();location.reload()}};box.showModal()
 }
@@ -158,7 +170,9 @@ function indexPlaces(){
  lookup=rows.map(r=>(r[0]+' '+(r[5]||'')).toLowerCase())
 }
 indexPlaces();focus('CN');render()
-fetch('rows.json').then(r=>r.json()).then(a=>{rows=a;indexPlaces();if(Date.now()>introUntil)paint();if(document.activeElement===q)search()}).catch(()=>{q.placeholder='国际城市加载失败，请刷新'})
+// 全球城市表有 8MB，用到时才下载（搜索、切到别的国家）；国内城市已内置
+let world=null
+function needWorld(){return world=world||fetch('rows.json').then(r=>r.json()).then(a=>{rows=a;indexPlaces();paint();if(document.activeElement===q)search()}).catch(()=>{world=null})}
 fetch('features.json').then(r=>r.json()).then(a=>{features=a;
 // 跨越 180° 经线的轮廓（俄罗斯、斐济等）接回同一侧，避免横贯地图的描边
 for(const f of features){const g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;let lo=180,hi=-180;for(const p of polys)for(const [x] of p[0]){if(x<lo)lo=x;if(x>hi)hi=x}
@@ -209,7 +223,9 @@ function edit(r,t){
  $('memory').replaceChildren();if(record?.day){let d=document.createElement('time');d.textContent=nice(record.day);$('memory').append(d)}
  if(record?.note)$('memory').append(record.note)
  $('memory').hidden=!$('memory').textContent
- $('write').textContent=record?(record.note?'编辑回忆':'写下回忆'):'记一站'
+ $('write').textContent=record?(record.wish?'编辑':record.note?'编辑回忆':'写下回忆'):'记一站'
+ if(record?.wish){const b=document.createElement('button');b.textContent='去过啦';b.onclick=async()=>{let row;if(await sync(b,async()=>{row=await Cloud.update(record.id,{...record,wish:false});trips=trips.map(x=>x===record?row:x)})){AtlasMusic.chime(3);edit(row.r,row)}};$('write').after(b);$('where').textContent='想去  ·  '+$('where').textContent}
+ if(!record){const b=document.createElement('button');b.textContent='想去';b.onclick=()=>formView(r,null,true);$('write').after(b)}
  $('write').onclick=()=>formView(r,record)
  $('addPhoto').hidden=!record
  $('addPhoto').onclick=()=>$('photoFile').click()
@@ -234,7 +250,7 @@ function edit(r,t){
  function display(){
  const pic=album[index]
  hero.classList.toggle('empty',!pic);img.hidden=!pic
- if(!pic){$('caption').textContent='还没有照片，点「添加照片」放一张你们的吧';$('caption').className='bare';$('swap').hidden=true;$('credits').innerHTML='';return}
+ if(!pic){$('caption').textContent=record?.wish?'想和你一起去的地方':'还没有照片，点「添加照片」放一张你们的吧';$('caption').className='bare';$('swap').hidden=true;$('credits').innerHTML='';return}
  const src=pic.full
  if(img.getAttribute('src')){hero.style.backgroundImage='url("'+img.getAttribute('src')+'")';img.classList.add('swap');void img.offsetWidth;img.classList.remove('swap')}
  img.src=src
@@ -281,8 +297,8 @@ $('sound').onclick=()=>AtlasMusic.toggle()
  const paintSwitch=()=>{sw.classList.toggle('on',wantSound);sw.setAttribute('aria-checked',wantSound)}
  paintSwitch()
  sw.onclick=()=>{wantSound=!wantSound;paintSwitch();try{localStorage.setItem('atlas-sound',wantSound?'1':'0')}catch{}}
- const tally=()=>{$('tally').innerHTML=trips.length?'<b>'+new Set(trips.map(t=>t.r.slice(0,3).join('|'))).size+'</b>个目的地　·　<b>'+new Set(trips.map(t=>t.r[1])).size+'</b>个国家 / 地区':'&nbsp;'}
- const pw=$('pw'),hint=$('gateHint'),btn=$('enter')
+ const tally=()=>{$('tally').innerHTML=trips.length?'<b>'+new Set(been().map(t=>t.r.slice(0,3).join('|'))).size+'</b>个目的地　·　<b>'+new Set(been().map(t=>t.r[1])).size+'</b>个国家 / 地区':'&nbsp;'}
+ const pw=$('pw'),hint=$('gateHint'),btn=$('enter');let fresh=0
  const ask=msg=>{pw.hidden=false;hint.textContent=msg||'';btn.disabled=false;btn.textContent='翻开地图';if(msg){veil.classList.remove('shake');void veil.offsetWidth;veil.classList.add('shake')}}
  tally();if(Cloud.open)pw.hidden=true
  async function load(){
@@ -299,8 +315,10 @@ $('sound').onclick=()=>AtlasMusic.toggle()
  try{localStorage.setItem('atlas-merged','1')}catch{}
  }
  await Cloud.sign(trips.flatMap(t=>(t.photos||[]).flatMap(ph=>[ph.p,ph.s]))).catch(()=>{})
- commit()
+ commit();fresh=Date.now()
  }
+ // 回到页面时拉一次对方的新改动
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Cloud.open&&!veil.isConnected&&!box.open&&!cine.classList.contains('open')&&Date.now()-fresh>60000){fresh=Date.now();load().catch(()=>{})}})
  $('gate').onsubmit=async e=>{
  e.preventDefault();if(btn.disabled)return
  if(wantSound)AtlasMusic.start()
@@ -333,7 +351,7 @@ let reel=[],frame=0,flip=0,reelTimer=0,barAnim
 const HOLD=6500
 function screening(){
  const seen=new Set();reel=[]
- for(const t of album()){const k=t.r[1]+t.r[0];if(seen.has(k))continue;seen.add(k);for(const p of gallery(t.r,t))reel.push({t,p})}
+ for(const t of album()){const k=t.r[1]+t.r[0];if(t.wish||seen.has(k))continue;seen.add(k);for(const p of gallery(t.r,t))reel.push({t,p})}
  if(!reel.length)return
  box.close();slides.forEach(s=>s.classList.remove('on'));cine.classList.add('open');cine.setAttribute('aria-hidden',false);frame=-1;project(1)
 }
@@ -358,4 +376,5 @@ function project(step){
 function curtain(){clearTimeout(reelTimer);barAnim?.cancel();cine.classList.remove('open');cine.setAttribute('aria-hidden',true);reel=[]}
 cine.onclick=e=>{if(e.target.closest('#cineClose'))return curtain();project(e.clientX<innerWidth*.3?-1:1)}
 document.addEventListener('keydown',e=>{if(!cine.classList.contains('open'))return;if(e.key==='Escape')curtain();else if(e.key==='ArrowRight'||e.key===' ')project(1);else if(e.key==='ArrowLeft')project(-1)})
+$('away').onclick=()=>goBounds(been().map(t=>ll(t.r)),mobile()?{paddingTopLeft:[40,100],paddingBottomRight:[40,240]}:{paddingTopLeft:[innerWidth>1100?430:80,110],paddingBottomRight:[110,90]})
 ready=true

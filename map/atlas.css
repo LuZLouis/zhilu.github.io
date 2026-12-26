@@ -178,3 +178,19 @@ textarea{resize:vertical;font-family:var(--cjk);line-height:1.7}
 #caption.bare:before{display:none}
 #dropPhoto{font-size:12px;padding:6px 12px;color:#a9502f;background:#b85c3c12}
 .actions button:disabled{opacity:.6}
+
+/* 统计、想去清单、屏幕外提示 */
+#stats{gap:4px 12px;flex-wrap:wrap}#stats span{white-space:nowrap}#stats strong{margin-right:3px}
+.seg{display:inline-flex;padding:3px;margin:2px 0 12px;border-radius:22px;background:#6b5e4614}
+.seg button{height:34px;padding:0 18px;font-size:13px;border-radius:18px;color:var(--soft)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.badge.wish span{background:#fffdf4;color:#f2b33d;box-shadow:0 3px 0 #e0b45055,0 8px 14px -4px #7a6a3166;outline:2px dashed #f2c35d;outline-offset:-5px}
+.badge.wish span i{background:#fff6d6}
+#box.album #list h3{grid-column:1/-1;margin:10px 4px 0;font:600 14px var(--cjk);letter-spacing:.2em;color:var(--soft)}
+#box.album #list .entry.wish{background:linear-gradient(145deg,#fff1c2,#d6ecf6);color:#5a4a2a}
+#box.album #list .entry.wish span{background:none;text-shadow:none}#box.album #list .entry.wish small{color:#7a6a4a}
+#away{position:absolute;z-index:3;left:50%;top:calc(env(safe-area-inset-top) + 84px);transform:translateX(-50%);height:36px;padding:0 15px 0 11px;font-size:12.5px;gap:6px;color:#5d4a40;white-space:nowrap;animation:rise .5s var(--ease) both}
+#away svg{width:14px;height:14px;fill:none;stroke:#e5805f;stroke-width:2;stroke-linejoin:round}
+#away[hidden]{display:none}body.sealed #away,body.finding #away{display:none}
+#box.album #list .entry.bare{background:linear-gradient(150deg,#ffd9c7,#ffe9c9 60%,#f6d9cf);color:#5a463c}
+#box.album #list .entry.bare span{background:none;text-shadow:none}#box.album #list .entry.bare small{color:#8a6f60}
